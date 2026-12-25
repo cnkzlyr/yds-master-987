@@ -1,0 +1,8 @@
+{
+  "appId": "com.can.ydsmaster987",
+  "appName": "YDS Master 987",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}

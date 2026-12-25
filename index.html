@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>YDS Master 987</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card2: #1b2742;
+    --border: #253455;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --cyan: #06b6d4;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior: none;
+  }
+  body { display: flex; flex-direction: column; }
+  .topbar {
+    padding: 14px 16px 10px;
+    background: rgba(11,17,32,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+  .brand-pill {
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
+    color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 700;
+  }
+  .stats-mini { display: flex; gap: 10px; font-size: 13px; font-weight: 700; }
+  .chip-xp { color: var(--amber); }
+  .chip-ok { color: var(--green); }
+
+  main {
+    flex: 1; overflow-y: auto; padding: 14px 14px 86px;
+    max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 16px 0 8px; }
+
+  /* Category horizontal pills */
+  .pills {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+  }
+  .pill.active {
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
+    color: #fff; border-color: transparent;
+  }
+
+  /* Dashboard hero */
+  .hero {
+    background: linear-gradient(135deg, #1e1b4b, #0f172a 70%);
+    border: 1px solid #312e81; border-radius: 20px; padding: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-bottom: 14px;
+  }
+  .hero h2 { margin: 0 0 4px; font-size: 20px; }
+  .hero p { margin: 0; font-size: 13px; color: var(--muted); }
+  .prog-bar {
+    height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px;
+    overflow: hidden; margin-top: 10px;
+  }
+  .prog-fill {
+    height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan));
+    width: 0%; transition: width .35s ease;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 14px; cursor: pointer;
+    transition: transform .12s, border-color .15s;
+  }
+  .mode-card:active { transform: scale(0.97); }
+  .mode-card:hover { border-color: var(--primary); }
+  .mode-icon { font-size: 26px; margin-bottom: 8px; }
+  .mode-card h3 { margin: 0 0 4px; font-size: 15px; }
+  .mode-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  /* Buttons */
+  button {
+    font-family: inherit; border: none; cursor: pointer;
+    transition: transform .1s, opacity .15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; border: none; }
+  .btn-green { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+  .btn-amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+  .btn-red { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+
+  /* Flashcard */
+  .fc-wrap { perspective: 1000px; margin: 10px 0 14px; }
+  .fc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 22px; padding: 24px 20px; min-height: 290px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; position: relative; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  }
+  .fc-top { display: flex; justify-content: space-between; align-items: center; }
+  .pos-tag {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    background: rgba(99,102,241,0.18); color: #a5b4fc;
+  }
+  .yds-tag {
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+    background: rgba(245,158,11,0.18); color: #fbbf24; margin-left: 6px;
+  }
+  .icon-btn {
+    background: var(--card2); color: var(--text); width: 38px; height: 38px;
+    border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17px; border: 1px solid var(--border);
+  }
+  .fc-word {
+    text-align: center; font-size: 32px; font-weight: 900; letter-spacing: -0.5px;
+    margin: 26px 0 8px; color: #fff;
+  }
+  .fc-hint { text-align: center; font-size: 13px; color: var(--muted); }
+  .fc-back { border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 14px; }
+  .fc-tr { font-size: 20px; font-weight: 800; color: #38bdf8; text-align: center; margin-bottom: 8px; }
+  .fc-syn { font-size: 13px; color: #cbd5e1; text-align: center; margin-bottom: 12px; }
+  .fc-ex {
+    background: rgba(15,23,42,0.7); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.45;
+  }
+  .fc-ex-tr { color: var(--muted); margin-top: 5px; font-size: 12.5px; }
+  .srs-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Matching Game */
+  .match-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
+  }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .match-col { display: flex; flex-direction: column; gap: 9px; }
+  .tile {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 13px; padding: 13px 10px; min-height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    line-height: 1.3; transition: .15s; user-select: none;
+  }
+  .tile.en { color: #e2e8f0; font-size: 14.5px; }
+  .tile.tr { color: #bae6fd; font-size: 12.5px; font-weight: 600; }
+  .tile.selected { border-color: var(--cyan); background: rgba(6,182,212,0.16); transform: scale(1.02); }
+  .tile.matched {
+    border-color: var(--green); background: rgba(34,197,94,0.14);
+    color: #4ade80; opacity: 0.45; pointer-events: none;
+  }
+  .tile.wrong { border-color: var(--red); background: rgba(239,68,68,0.2); animation: shake .28s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Quiz / Cloze */
+  .quiz-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .q-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px 16px; margin-bottom: 12px;
+  }
+  .q-prompt { font-size: 22px; font-weight: 800; text-align: center; line-height: 1.4; }
+  .q-cloze { font-size: 16px; font-weight: 600; line-height: 1.6; color: #e2e8f0; }
+  .blank {
+    display: inline-block; min-width: 80px; border-bottom: 2px solid var(--cyan);
+    color: var(--cyan); text-align: center; font-weight: 800; padding: 0 6px;
+  }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    background: var(--card); border: 1.5px solid var(--border); color: var(--text);
+    border-radius: 14px; padding: 14px 15px; text-align: left;
+    font-size: 14px; font-weight: 600; line-height: 1.35;
+  }
+  .opt.correct { border-color: var(--green); background: rgba(34,197,94,0.18); color: #86efac; }
+  .opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .q-feedback {
+    margin-top: 12px; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px; font-size: 13px; line-height: 1.45;
+  }
+
+  /* Dictionary */
+  .search-box {
+    width: 100%; background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; font-size: 15px; outline: none; margin-bottom: 10px;
+  }
+  .search-box:focus { border-color: var(--cyan); }
+  .dict-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; cursor: pointer;
+  }
+  .dict-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dict-word { font-size: 16px; font-weight: 800; }
+  .dict-tr { font-size: 13.5px; color: #38bdf8; margin-top: 3px; }
+  .dict-more { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; }
+
+  /* Bottom Nav */
+  nav.bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(15,23,42,0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .nav-btn {
+    background: none; color: var(--muted); display: flex; flex-direction: column;
+    align-items: center; gap: 2px; font-size: 11px; font-weight: 600; padding: 4px 2px;
+  }
+  .nav-btn .ni { font-size: 19px; }
+  .nav-btn.active { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">YDS Master <span class="brand-pill">987</span></div>
+  <div class="stats-mini">
+    <span class="chip-xp" id="xpBadge">⚡ 0 XP</span>
+    <span class="chip-ok" id="knownBadge">✓ 0/987</span>
+  </div>
+</div>
+
+<main id="app">
+  <div style="text-align:center;padding:50px 0;color:var(--muted)">Kelimeler yükleniyor...</div>
+</main>
+
+<nav class="bottom">
+  <button class="nav-btn active" data-tab="home" onclick="go('home')"><span class="ni">🏠</span>Ana Sayfa</button>
+  <button class="nav-btn" data-tab="cards" onclick="go('cards')"><span class="ni">🃏</span>Kartlar</button>
+  <button class="nav-btn" data-tab="match" onclick="go('match')"><span class="ni">🔗</span>Eşleştir</button>
+  <button class="nav-btn" data-tab="quiz" onclick="go('quiz')"><span class="ni">⚡</span>Alıştırma</button>
+  <button class="nav-btn" data-tab="dict" onclick="go('dict')"><span class="ni">📚</span>Sözlük</button>
+</nav>
+
+<script src="words.js" onerror="void(0)"></script>
+<script>
+const STORAGE_KEY = 'yds_master_987_state_v1';
+let WORDS = [];
+let state = loadState();
+let tab = 'home';
+let category = 'all';
+let quizMode = 'en2tr'; // en2tr | tr2en | syn | cloze | listen | type
+
+// Session state
+let cardIdx = 0;
+let cardFlipped = false;
+let matchState = null;
+let quizState = null;
+let dictQuery = '';
+let dictOpenId = null;
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return {
+      status: s.status || {}, // id -> 'known' | 'review' | 'hard'
+      favs: s.favs || {},     // id -> true
+      xp: s.xp || 0,
+      streak: s.streak || 1,
+      lastDay: s.lastDay || new Date().toDateString(),
+    };
+  } catch {
+    return { status: {}, favs: {}, xp: 0, streak: 1, lastDay: new Date().toDateString() };
+  }
+}
+
+function saveState() {
+  const today = new Date().toDateString();
+  if (state.lastDay !== today) {
+    state.streak = (state.streak || 0) + 1;
+    state.lastDay = today;
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateHeader();
+}
+
+function addXP(pts) {
+  state.xp = (state.xp || 0) + pts;
+  saveState();
+}
+
+function updateHeader() {
+  const known = Object.values(state.status).filter(v => v === 'known').length;
+  document.getElementById('xpBadge').textContent = `⚡ ${state.xp} XP`;
+  document.getElementById('knownBadge').textContent = `✓ ${known}/${WORDS.length || 987}`;
+}
+
+function speak(text) {
+  if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+    window.AndroidTTS.speak(text);
+    return;
+  }
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function getPool() {
+  if (category === 'all') return WORDS;
+  if (category === 'yds') return WORDS.filter(w => w.is_yds_answer);
+  if (category === 'fav') return WORDS.filter(w => state.favs[w.id]);
+  if (category === 'review') return WORDS.filter(w => state.status[w.id] === 'review' || state.status[w.id] === 'hard');
+  return WORDS.filter(w => w.pos === category);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shortTr(tr) {
+  const parts = tr.split(/[;,]/).map(s => s.trim()).filter(Boolean);
+  return parts.slice(0, 2).join(', ');
+}
+
+function renderCatPills() {
+  const cats = [
+    ['all', `Tümü (${WORDS.length})`],
+    ['yds', `🔥 YDS Cevap (156)`],
+    ['Phrasal Verb', '🔗 Phrasal Verb'],
+    ['Verb', '⚡ Fiiller'],
+    ['Adjective', '🎨 Sıfatlar'],
+    ['Adverb', '🚀 Zarflar'],
+    ['Noun', '🏛️ İsimler'],
+    ['review', `❗ Tekrar (${Object.values(state.status).filter(v => v==='review'||v==='hard').length})`],
+    ['fav', `⭐ Favori (${Object.keys(state.favs).filter(k => state.favs[k]).length})`],
+  ];
+  return `<div class="pills">${cats.map(([k, lbl]) =>
+    `<button class="pill ${category===k?'active':''}" onclick="setCat('${k}')">${lbl}</button>`
+  ).join('')}</div>`;
+}
+
+function setCat(c) {
+  category = c;
+  cardIdx = 0; cardFlipped = false;
+  matchState = null; quizState = null;
+  render();
+}
+
+function go(newTab) {
+  tab = newTab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'match' && !matchState) initMatch();
+  if (tab === 'quiz' && !quizState) nextQuiz();
+  render();
+}
+
+// ---------- HOME ----------
+function renderHome() {
+  const known = Object.values(state.status).filter(v => v === 'known').length;
+  const review = Object.values(state.status).filter(v => v === 'review' || v === 'hard').length;
+  const pct = WORDS.length ? Math.round((known / WORDS.length) * 100) : 0;
+
+  return `
+    <div class="hero">
+      <div style="flex:1">
+        <h2>Hoş geldin! 🔥 ${state.streak} Gün</h2>
+        <p>${known} kelime öğrenildi • ${review} tekrar bekliyor</p>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="text-align:right;font-size:26px;font-weight:900;color:var(--cyan)">%${pct}</div>
+    </div>
+
+    <div class="section-title">Kategori Seç</div>
+    ${renderCatPills()}
+
+    <div class="section-title">Alıştırma Modları</div>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="go('cards')">
+        <div class="mode-icon">🃏</div>
+        <h3>Akıllı Kartlar</h3>
+        <p>Çevir, dinle, örnek cümle gör ve öğrenme durumunu işaretle.</p>
+      </div>
+      <div class="mode-card" onclick="initMatch();go('match')">
+        <div class="mode-icon">🔗</div>
+        <h3>Eşleştirme</h3>
+        <p>5 İngilizce ↔ Türkçe kartı süreye karşı hızlıca eşleştir.</p>
+      </div>
+      <div class="mode-card" onclick="quizMode='cloze';nextQuiz();go('quiz')">
+        <div class="mode-icon">✍️</div>
+        <h3>YDS Boşluk Doldurma</h3>
+        <p>Gerçek örnek cümle içinde eksik kelimeyi bul.</p>
+      </div>
+      <div class="mode-card" onclick="quizMode='en2tr';nextQuiz();go('quiz')">
+        <div class="mode-icon">⚡</div>
+        <h3>Çoktan Seçmeli Quiz</h3>
+        <p>EN→TR, TR→EN ve Eş Anlamlı (Synonym) testleri.</p>
+      </div>
+    </div>
+
+    <div class="section-title">Hızlı Başlangıç</div>
+    <button class="btn btn-primary" style="width:100%;padding:14px" onclick="category='yds';initMatch();go('match')">
+      🔥 En Çok Çıkan 156 YDS Kelimesiyle Eşleştirme Başlat
+    </button>
+  `;
+}
+
+// ---------- FLASHCARDS ----------
+function renderCards() {
+  const pool = getPool();
+  if (!pool.length) {
+    return `${renderCatPills()}<div class="q-card" style="text-align:center;color:var(--muted);margin-top:16px">Bu kategoride henüz kelime yok.</div>`;
+  }
+  if (cardIdx >= pool.length) cardIdx = 0;
+  const w = pool[cardIdx];
+  const isFav = !!state.favs[w.id];
+  const st = state.status[w.id] || '';
+
+  return `
+    ${renderCatPills()}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)">
+      <span>Kart ${cardIdx+1} / ${pool.length}</span>
+      <span>${st==='known'?'✅ Öğrenildi':st==='review'?'🔁 Tekrar Et':st==='hard'?'❗ Zor':'Yeni'}</span>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" onclick="cardFlipped=!cardFlipped;render()">
+        <div class="fc-top">
+          <div>
+            <span class="pos-tag">${esc(w.pos)}</span>
+            ${w.is_yds_answer ? `<span class="yds-tag">🔥 YDS ${esc(w.yds_freq || 'Cevap')}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:8px" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="speak('${esc(w.word).replace(/'/g,"\\'")}')">🔊</button>
+            <button class="icon-btn" onclick="toggleFav(${w.id})">${isFav?'⭐':'☆'}</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="fc-word">${esc(w.word)}</div>
+          ${!cardFlipped ? `<div class="fc-hint">Anlamı ve örneği görmek için karta dokun</div>` : `
+            <div class="fc-back">
+              <div class="fc-tr">${esc(w.tr)}</div>
+              <div class="fc-syn"><b>Synonyms:</b> ${esc(w.en)}</div>
+              ${w.ex_en ? `<div class="fc-ex">
+                <div>"${esc(w.ex_en)}"</div>
+                <div class="fc-ex-tr">${esc(w.ex_tr)}</div>
+              </div>` : ''}
+            </div>
+          `}
+        </div>
+        <div style="height:4px"></div>
+      </div>
+    </div>
+
+    <div class="srs-row">
+      <button class="btn btn-red" onclick="markCard(${w.id},'hard')">❗ Bilmiyorum</button>
+      <button class="btn btn-amber" onclick="markCard(${w.id},'review')">🔁 Tekrar Et</button>
+      <button class="btn btn-green" onclick="markCard(${w.id},'known')">✓ Öğrendim</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" style="flex:1" onclick="cardIdx=(cardIdx-1+getPool().length)%getPool().length;cardFlipped=false;render()">← Önceki</button>
+      <button class="btn" style="flex:1" onclick="cardIdx=Math.floor(Math.random()*getPool().length);cardFlipped=false;render()">🎲 Rastgele</button>
+      <button class="btn" style="flex:1" onclick="cardIdx=(cardIdx+1)%getPool().length;cardFlipped=false;render()">Sonraki →</button>
+    </div>
+  `;
+}
+
+function toggleFav(id) {
+  if (state.favs[id]) delete state.favs[id];
+  else state.favs[id] = true;
+  saveState(); render();
+}
+
+function markCard(id, st) {
+  state.status[id] = st;
+  addXP(st === 'known' ? 10 : 4);
+  cardIdx = (cardIdx + 1) % Math.max(1, getPool().length);
+  cardFlipped = false;
+  render();
+}
+
+// ---------- MATCHING GAME ----------
+function initMatch() {
+  const pool = getPool();
+  const pick = shuffle(pool.length >= 5 ? pool : WORDS).slice(0, 5);
+  matchState = {
+    left: shuffle(pick),
+    right: shuffle(pick),
+    selLeft: null,
+    selRight: null,
+    matched: {},
+    wrongPair: null,
+    mistakes: 0,
+    combo: 0,
+    startTs: Date.now(),
+    doneSec: null,
+  };
+}
+
+function tapMatch(side, id) {
+  if (!matchState || matchState.matched[id]) return;
+  if (side === 'L') {
+    matchState.selLeft = matchState.selLeft === id ? null : id;
+    const w = matchState.left.find(x => x.id === id);
+    if (w && matchState.selLeft) speak(w.word);
+  } else {
+    matchState.selRight = matchState.selRight === id ? null : id;
+  }
+
+  if (matchState.selLeft && matchState.selRight) {
+    if (matchState.selLeft === matchState.selRight) {
+      matchState.matched[matchState.selLeft] = true;
+      matchState.combo++;
+      matchState.selLeft = null;
+      matchState.selRight = null;
+      addXP(10 + matchState.combo * 2);
+      if (Object.keys(matchState.matched).length === matchState.left.length) {
+        matchState.doneSec = ((Date.now() - matchState.startTs) / 1000).toFixed(1);
+      }
+    } else {
+      matchState.mistakes++;
+      matchState.combo = 0;
+      const wp = [matchState.selLeft, matchState.selRight];
+      matchState.wrongPair = wp;
+      matchState.selLeft = null;
+      matchState.selRight = null;
+      render();
+      setTimeout(() => {
+        if (matchState && matchState.wrongPair === wp) {
+          matchState.wrongPair = null;
+          render();
+        }
+      }, 360);
+      return;
+    }
+  }
+  render();
+}
+
+function renderMatch() {
+  if (!matchState) initMatch();
+  const m = matchState;
+  const done = m.doneSec !== null;
+  const matchedCount = Object.keys(m.matched).length;
+
+  return `
+    ${renderCatPills()}
+    <div class="match-hud" style="margin-top:10px">
+      <span>🎯 ${matchedCount}/${m.left.length}</span>
+      <span style="color:var(--amber)">🔥 Seri: ${m.combo}</span>
+      <span style="color:var(--red)">✕ Hata: ${m.mistakes}</span>
+      <button class="btn" style="padding:5px 10px;font-size:12px" onclick="initMatch();render()">↻ Yeni</button>
+    </div>
+
+    ${done ? `
+      <div class="q-card" style="text-align:center">
+        <div style="font-size:38px;margin-bottom:6px">🏆</div>
+        <h2 style="margin:0 0 6px">Tur Tamamlandı!</h2>
+        <p style="color:var(--muted);margin:0 0 16px">Süre: <b>${m.doneSec} sn</b> • Hata: <b>${m.mistakes}</b></p>
+        <button class="btn btn-primary" style="width:100%" onclick="initMatch();render()">Yeni Eşleştirme Turu →</button>
+      </div>
+    ` : `
+      <div class="match-grid">
+        <div class="match-col">
+          ${m.left.map(w => {
+            const cls = m.matched[w.id] ? 'matched' : (m.wrongPair && m.wrongPair[0]===w.id ? 'wrong' : (m.selLeft===w.id ? 'selected' : ''));
+            return `<div class="tile en ${cls}" onclick="tapMatch('L',${w.id})">${esc(w.word)}</div>`;
+          }).join('')}
+        </div>
+        <div class="match-col">
+          ${m.right.map(w => {
+            const cls = m.matched[w.id] ? 'matched' : (m.wrongPair && m.wrongPair[1]===w.id ? 'wrong' : (m.selRight===w.id ? 'selected' : ''));
+            return `<div class="tile tr ${cls}" onclick="tapMatch('R',${w.id})">${esc(shortTr(w.tr))}</div>`;
+          }).join('')}
+        </div>
+      </div>
+    `}
+  `;
+}
+
+// ---------- QUIZ & CLOZE ----------
+function makeCloze(w) {
+  if (!w.ex_en) return null;
+  const escaped = w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`\\b${escaped}\\w*\\b`, 'i');
+  if (re.test(w.ex_en)) {
+    return w.ex_en.replace(re, '<span class="blank">______</span>');
+  }
+  // Fallback: match stem of first word
+  const stem = w.word.split(' ')[0].slice(0, Math.max(4, w.word.split(' ')[0].length - 2));
+  const re2 = new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\w*\\b`, 'i');
+  if (re2.test(w.ex_en)) {
+    return w.ex_en.replace(re2, '<span class="blank">______</span>');
+  }
+  return null;
+}
+
+function nextQuiz() {
+  const pool = getPool();
+  let src = pool.length >= 4 ? pool : WORDS;
+  if (quizMode === 'cloze') {
+    const withEx = src.filter(w => w.ex_en && makeCloze(w));
+    if (withEx.length >= 4) src = withEx;
+  } else if (quizMode === 'syn') {
+    const withSyn = src.filter(w => w.en && w.en.length > 2);
+    if (withSyn.length >= 4) src = withSyn;
+  }
+  const target = src[Math.floor(Math.random() * src.length)];
+  const samePos = WORDS.filter(w => w.id !== target.id && w.pos === target.pos);
+  const distractors = shuffle(samePos.length >= 3 ? samePos : WORDS.filter(w => w.id !== target.id)).slice(0, 3);
+  const options = shuffle([target, ...distractors]);
+  quizState = { target, options, picked: null, typed: '', typedOk: null };
+  if (quizMode === 'listen') {
+    setTimeout(() => speak(target.word), 150);
+  }
+}
+
+function submitTypeQuiz() {
+  if (!quizState || quizState.picked !== null) return;
+  const inp = document.getElementById('typeInput');
+  const val = (inp ? inp.value : '').trim().toLowerCase();
+  if (!val) return;
+  const expected = quizState.target.word.trim().toLowerCase();
+  const ok = val === expected;
+  quizState.typed = val;
+  quizState.typedOk = ok;
+  quizState.picked = ok ? quizState.target.id : -1;
+  if (ok) addXP(20);
+  else {
+    state.status[quizState.target.id] = 'review';
+    saveState();
+  }
+  render();
+}
+
+function answerQuiz(id) {
+  if (!quizState || quizState.picked !== null) return;
+  quizState.picked = id;
+  const ok = id === quizState.target.id;
+  if (ok) addXP(15);
+  else {
+    state.status[quizState.target.id] = 'review';
+    saveState();
+  }
+  render();
+}
+
+function renderQuiz() {
+  if (!quizState) nextQuiz();
+  const { target, options, picked, typed, typedOk } = quizState;
+  const modes = [
+    ['en2tr', 'EN → TR'],
+    ['tr2en', 'TR → EN'],
+    ['syn', 'Synonym'],
+    ['cloze', '✍️ Boşluk (YDS)'],
+    ['listen', '🔊 Dinleme'],
+    ['type', '⌨️ Yazma'],
+  ];
+
+  let promptHtml = '';
+  if (quizMode === 'en2tr') {
+    promptHtml = `<div class="q-prompt">${esc(target.word)} <button class="icon-btn" style="vertical-align:middle;margin-left:6px" onclick="speak('${esc(target.word).replace(/'/g,"\\'")}')">🔊</button></div>`;
+  } else if (quizMode === 'tr2en') {
+    promptHtml = `<div class="q-prompt" style="font-size:18px;color:#38bdf8">${esc(target.tr)}</div>`;
+  } else if (quizMode === 'syn') {
+    promptHtml = `<div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px">Eş anlamlısını seç:</div><div class="q-prompt">${esc(target.word)}</div>`;
+  } else if (quizMode === 'listen') {
+    promptHtml = `
+      <div style="text-align:center">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Telaffuzu dinle ve doğru Türkçe anlamı seç:</div>
+        <button class="btn btn-primary" style="font-size:18px;padding:14px 26px;border-radius:99px" onclick="speak('${esc(target.word).replace(/'/g,"\\'")}')">🔊 Tekrar Dinle</button>
+      </div>`;
+  } else if (quizMode === 'type') {
+    const firstHint = target.word[0] + '•'.repeat(Math.max(1, target.word.length - 1));
+    promptHtml = `
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px">İngilizcesini yaz (${esc(target.pos)} • İpucu: ${esc(firstHint)}):</div>
+      <div class="q-prompt" style="font-size:18px;color:#38bdf8">${esc(target.tr)}</div>
+      <div style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px">${esc(target.en)}</div>`;
+  } else {
+    const cloze = makeCloze(target) || `${esc(target.ex_en)}`;
+    promptHtml = `<div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:8px">YDS CÜMLE TAMAMLAMA (${esc(target.pos)})</div><div class="q-cloze">${cloze}</div>`;
+  }
+
+  const bodyHtml = quizMode === 'type' ? `
+    <div style="display:flex;gap:8px">
+      <input id="typeInput" class="search-box" style="margin:0;flex:1" autocomplete="off" autocapitalize="none" spellcheck="false"
+        placeholder="İngilizce kelimeyi yaz..." value="${esc(typed || '')}" ${picked!==null?'disabled':''}
+        onkeydown="if(event.key==='Enter') submitTypeQuiz()">
+      <button class="btn btn-primary" onclick="submitTypeQuiz()" ${picked!==null?'disabled':''}>Kontrol</button>
+    </div>
+    ${picked !== null ? `<div style="margin-top:8px;font-weight:800;color:${typedOk?'var(--green)':'var(--red)'}">${typedOk ? '✓ Harika! Doğru yazdın.' : `✕ Doğrusu: ${esc(target.word)}`}</div>` : ''}
+  ` : `
+    <div class="opt-list">
+      ${options.map(o => {
+        let label = (quizMode === 'en2tr' || quizMode === 'listen') ? o.tr : (quizMode === 'syn' ? o.en : o.word);
+        let cls = '';
+        if (picked !== null) {
+          if (o.id === target.id) cls = 'correct';
+          else if (o.id === picked) cls = 'wrong';
+        }
+        return `<button class="opt ${cls}" onclick="answerQuiz(${o.id})">${esc(label)}</button>`;
+      }).join('')}
+    </div>
+  `;
+
+  return `
+    ${renderCatPills()}
+    <div class="quiz-tabs" style="margin-top:10px">
+      ${modes.map(([k, lbl]) =>
+        `<button class="pill ${quizMode===k?'active':''}" onclick="quizMode='${k}';nextQuiz();render()">${lbl}</button>`
+      ).join('')}
+    </div>
+
+    <div class="q-card">${promptHtml}</div>
+    ${bodyHtml}
+
+    ${picked !== null ? `
+      <div class="q-feedback">
+        <div><b>${esc(target.word)}</b> (${esc(target.pos)}) — <span style="color:#38bdf8">${esc(target.tr)}</span></div>
+        <div style="color:var(--muted);margin-top:4px"><b>Synonyms:</b> ${esc(target.en)}</div>
+        ${target.ex_en ? `<div style="margin-top:8px">"${esc(target.ex_en)}"<div style="color:var(--muted);margin-top:3px">${esc(target.ex_tr)}</div></div>` : ''}
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="nextQuiz();render()">Sonraki Soru →</button>
+      </div>
+    ` : ''}
+  `;
+}
+
+// ---------- DICTIONARY ----------
+function renderDict() {
+  const pool = getPool();
+  const q = dictQuery.trim().toLowerCase();
+  const filtered = q
+    ? pool.filter(w =>
+        w.word.toLowerCase().includes(q) ||
+        w.tr.toLowerCase().includes(q) ||
+        w.en.toLowerCase().includes(q)
+      )
+    : pool;
+  const shown = filtered.slice(0, 60);
+
+  return `
+    <input class="search-box" placeholder="987 kelime içinde ara (EN, TR, eş anlam)..." value="${esc(dictQuery)}" oninput="dictQuery=this.value;render()">
+    ${renderCatPills()}
+    <div style="font-size:12px;color:var(--muted);margin:8px 0">${filtered.length} sonuç ${filtered.length>60?'(ilk 60 gösteriliyor)':''}</div>
+    ${shown.map(w => {
+      const open = dictOpenId === w.id;
+      const st = state.status[w.id];
+      return `
+        <div class="dict-item" onclick="dictOpenId=${open?'null':w.id};render()">
+          <div class="dict-head">
+            <div>
+              <span class="dict-word">${esc(w.word)}</span>
+              <span class="pos-tag" style="margin-left:6px">${esc(w.pos)}</span>
+              ${w.is_yds_answer ? '<span class="yds-tag">🔥</span>' : ''}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center" onclick="event.stopPropagation()">
+              <span>${st==='known'?'✅':st==='review'||st==='hard'?'🔁':''}</span>
+              <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="speak('${esc(w.word).replace(/'/g,"\\'")}')">🔊</button>
+              <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="toggleFav(${w.id})">${state.favs[w.id]?'⭐':'☆'}</button>
+            </div>
+          </div>
+          <div class="dict-tr">${esc(w.tr)}</div>
+          ${open ? `
+            <div class="dict-more" onclick="event.stopPropagation()">
+              <div style="color:#cbd5e1;margin-bottom:6px"><b>Synonyms:</b> ${esc(w.en)}</div>
+              ${w.ex_en ? `<div class="fc-ex"><div>"${esc(w.ex_en)}"</div><div class="fc-ex-tr">${esc(w.ex_tr)}</div></div>` : ''}
+              <div class="srs-row" style="margin-top:10px">
+                <button class="btn btn-red" style="padding:7px" onclick="state.status[${w.id}]='hard';saveState();render()">Bilmiyorum</button>
+                <button class="btn btn-amber" style="padding:7px" onclick="state.status[${w.id}]='review';saveState();render()">Tekrar Et</button>
+                <button class="btn btn-green" style="padding:7px" onclick="state.status[${w.id}]='known';saveState();render()">Öğrendim</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function render() {
+  const el = document.getElementById('app');
+  if (tab === 'home') el.innerHTML = renderHome();
+  else if (tab === 'cards') el.innerHTML = renderCards();
+  else if (tab === 'match') el.innerHTML = renderMatch();
+  else if (tab === 'quiz') el.innerHTML = renderQuiz();
+  else if (tab === 'dict') el.innerHTML = renderDict();
+}
+
+// Boot
+function bootWithWords(data) {
+  WORDS = data;
+  updateHeader();
+  render();
+}
+if (Array.isArray(window.PRELOADED_WORDS) && window.PRELOADED_WORDS.length) {
+  bootWithWords(window.PRELOADED_WORDS);
+} else {
+  fetch('words.json').then(r => r.json()).then(bootWithWords);
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
